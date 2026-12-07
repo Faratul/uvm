@@ -8,16 +8,23 @@ import argparse
 import sys
 import xml.etree.ElementTree as ET
 
-from isa import (COMMAND_SIZE, FIELD_A, FIELD_B, LOAD_CONST, READ_MEM,
-                 WRITE_MEM, UvmError, decode)
+from isa import (BSWAP, COMMAND_SIZE, FIELD_A, FIELD_B, LOAD_CONST,
+                 READ_MEM, WRITE_MEM, UvmError, decode)
 
 MEMORY_SIZE = 65536
+WORD_SIZE = 4
 
 
 def check_address(address):
     """Проверяет, что адрес лежит внутри памяти данных."""
     if address not in range(MEMORY_SIZE):
         raise UvmError(f"Адрес {address} вне памяти данных")
+
+
+def byte_swap(value):
+    """Меняет порядок байтов в 32-битном слове (bswap)."""
+    raw = value.to_bytes(WORD_SIZE, "little")
+    return int.from_bytes(raw, "big")
 
 
 class Machine:
@@ -33,6 +40,7 @@ class Machine:
             LOAD_CONST: self.load_const,
             READ_MEM: self.read_mem,
             WRITE_MEM: self.write_mem,
+            BSWAP: self.bswap,
         }
 
     def load_const(self, operand):
@@ -49,6 +57,12 @@ class Machine:
         """Запись в память: memory[operand] = acc."""
         check_address(operand)
         self.memory[operand] = self.acc
+
+    def bswap(self, operand):
+        """Унарная операция: acc = bswap(memory[acc + operand])."""
+        address = self.acc + operand
+        check_address(address)
+        self.acc = byte_swap(self.memory[address])
 
     def step(self):
         """Выполняет одну команду: чтение, декодирование, исполнение."""
