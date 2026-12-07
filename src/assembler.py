@@ -7,7 +7,7 @@ import argparse
 import json
 import sys
 
-from isa import FIELD_A, FIELD_B, UvmError, to_ir
+from isa import COMMAND_SIZE, UvmError, encode, to_ir
 
 
 def load_program(path):
@@ -24,9 +24,14 @@ def assemble(program):
     return [to_ir(instruction) for instruction in program]
 
 
-def format_fields(command):
-    """Форматирует поля команды как в спецификации: A=23, B=414."""
-    return f"A={command[FIELD_A]}, B={command[FIELD_B]}"
+def to_machine_code(commands):
+    """Переводит промежуточное представление в машинный код."""
+    return b"".join(encode(command) for command in commands)
+
+
+def format_bytes(code):
+    """Форматирует байты как в спецификации: 0x17, 0x9E, 0x01."""
+    return ", ".join(f"0x{byte:02X}" for byte in code)
 
 
 def parse_args(argv):
@@ -39,12 +44,21 @@ def parse_args(argv):
     return parser.parse_args(argv)
 
 
+def print_test(code):
+    """Выводит машинный код: одна команда в строке."""
+    for start in range(0, len(code), COMMAND_SIZE):
+        print(format_bytes(code[start:start + COMMAND_SIZE]))
+
+
 def run(args):
-    """Ассемблирует программу и выводит результат в режиме тестирования."""
+    """Ассемблирует программу, пишет двоичный файл и выводит его размер."""
     commands = assemble(load_program(args.source))
+    code = to_machine_code(commands)
+    with open(args.output, "wb") as file:
+        file.write(code)
+    print(f"Размер двоичного файла: {len(code)} байт")
     if args.test:
-        for command in commands:
-            print(format_fields(command))
+        print_test(code)
 
 
 def main(argv=None):

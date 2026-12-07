@@ -59,3 +59,9 @@ def to_ir(instruction):
     value = instruction.get(command.operand)
     check_operand(name, command, value)
     return {FIELD_A: command.opcode, FIELD_B: value}
+
+
+def encode(command):
+    """Переводит команду из промежуточного представления в 5 байт."""
+    number = command[FIELD_A] | (command[FIELD_B] << OPCODE_BITS)
+    return number.to_bytes(COMMAND_SIZE, BYTE_ORDER)
