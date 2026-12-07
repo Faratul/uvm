@@ -1,0 +1,15 @@
+[
+  {"op": "load_const", "value": 704734},
+  {"op": "write", "address": 0},
+  {"op": "load_const", "value": 0},
+  {"op": "bswap", "offset": 0},
+  {"op": "write", "address": 1},
+  {"op": "load_const", "value": 0},
+  {"op": "bswap", "offset": 1},
+  {"op": "write", "address": 2},
+  {"op": "load_const", "value": 1},
+  {"op": "write", "address": 3},
+  {"op": "load_const", "value": 0},
+  {"op": "bswap", "offset": 3},
+  {"op": "write", "address": 4}
+]
