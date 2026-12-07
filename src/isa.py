@@ -65,3 +65,16 @@ def encode(command):
     """Переводит команду из промежуточного представления в 5 байт."""
     number = command[FIELD_A] | (command[FIELD_B] << OPCODE_BITS)
     return number.to_bytes(COMMAND_SIZE, BYTE_ORDER)
+
+
+BY_OPCODE = {command.opcode: command for command in COMMANDS.values()}
+
+
+def decode(raw):
+    """Переводит 5 байт машинного кода в промежуточное представление."""
+    number = int.from_bytes(raw, BYTE_ORDER)
+    opcode = number & OPCODE_MASK
+    if opcode not in BY_OPCODE:
+        raise UvmError(f"Неизвестный код операции: {opcode}")
+    mask = (1 << BY_OPCODE[opcode].width) - 1
+    return {FIELD_A: opcode, FIELD_B: (number >> OPCODE_BITS) & mask}
