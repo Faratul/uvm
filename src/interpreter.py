@@ -6,7 +6,7 @@
 
 import argparse
 import sys
-import xml.etree.ElementTree as ET
+from xml.etree.ElementTree import Element, ElementTree, SubElement, indent
 
 from isa import (BSWAP, COMMAND_SIZE, FIELD_A, FIELD_B, LOAD_CONST,
                  READ_MEM, WRITE_MEM, UvmError, decode)
@@ -97,17 +97,17 @@ def check_range(first, last):
 
 def build_dump(memory, first, last):
     """Строит XML-дерево с ячейками памяти от first до last."""
-    root = ET.Element("memory", first=str(first), last=str(last))
+    root = Element("memory", first=str(first), last=str(last))
     for address in range(first, last + 1):
-        ET.SubElement(root, "cell", address=str(address),
-                      value=str(memory[address]))
+        SubElement(root, "cell", address=str(address),
+                   value=str(memory[address]))
     return root
 
 
 def save_dump(root, path):
     """Сохраняет XML-дерево в файл."""
-    ET.indent(root)
-    ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+    indent(root)
+    ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
 def parse_args(argv):

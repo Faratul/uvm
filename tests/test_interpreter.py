@@ -5,7 +5,7 @@ import io
 import os
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
+from xml.etree.ElementTree import parse
 
 from assembler import main as assembler_main
 from interpreter import Machine, build_dump, main, split_commands
@@ -87,7 +87,7 @@ class MachineTest(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 assembler_main([source, binary])
             status = main([binary, dump, "10", "14"])
-            cells = ET.parse(dump).getroot().findall("cell")
+            cells = parse(dump).getroot().findall("cell")
         self.assertEqual(status, 0)
         self.assertEqual([int(c.get("value")) for c in cells], ARRAY)
 
